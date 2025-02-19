@@ -3,6 +3,7 @@ package com.wissen.dta.repository;
 import java.util.List;
 
 import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -24,4 +25,22 @@ public class TappRepository {
 		return results.isEmpty() ? null : results.get(0).toString();
 	}
 
+	
+	public String checkStoStatusByPpoId(String ppoId) {
+	    String sql = "SELECT status FROM sto_audit WHERE ppo_id = :ppoId limit 1";
+	    javax.persistence.Query query = entityManager.createNativeQuery(sql);
+	    query.setParameter("ppoId", ppoId);
+
+	    try {
+	        Object result = query.getSingleResult();
+	        return (result != null) ? result.toString() : null;
+	    } catch (NoResultException e) {
+	        return null; // Return null if no result is found
+	    }
+	}
+
+	
+	
+	
+	
 }

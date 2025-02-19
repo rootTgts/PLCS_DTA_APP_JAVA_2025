@@ -41,6 +41,7 @@ import com.wissen.dta.entity.DtaRegistration;
 import com.wissen.dta.entity.StatusCheck;
 import com.wissen.dta.exception.CustomExceptions;
 import com.wissen.dta.repository.DtaRegistrationRepo;
+import com.wissen.dta.repository.StatusEntityRepository;
 import com.wissen.dta.repository.TappRepository;
 import com.wissen.dta.utils.Utils;
 
@@ -68,6 +69,9 @@ public class PensionerService {
 
 	@Value("${token}")
 	String token;
+
+	@Autowired
+	StatusEntityRepository repo;
 
 	private ResponseEntity<DtaResponseJson> getPensionersData(PensionerRequest request) throws CustomExceptions {
 		// Validate input
@@ -281,15 +285,21 @@ public class PensionerService {
 				authRequest.setAcknowledgeNo(applicationNumber);
 				authRequest.setAuthorizationDate(authDate);
 
-				AuthPensionerRes ifmsResponse = authenticatePensioner(authRequest);
-				logger.info("Authentication response: {}" + ifmsResponse.getMessage());
-				entity.get().setMessage(ifmsResponse.getMessage());
-				entity.get().setIfmisStatus(ifmsResponse.getStatus());
-				resultMap.put("message", ifmsResponse.getMessage());
+//				logger.info("Authentication response: {}" + ifmsResponse.getMessage());
+//				entity.get().setMessage(ifmsResponse.getMessage());
+//				entity.get().setIfmisStatus(ifmsResponse.getStatus());
+//				resultMap.put("message", ifmsResponse.getMessage());
 
-				if (appFlag.equalsIgnoreCase("true") && ifmsResponse.getStatus().equalsIgnoreCase("true")) {
+				if (appFlag.equalsIgnoreCase("true")) {
+					logger.info("Pensioner registration process completed for PPO ID: {} " + request.getPpoId());
+					AuthPensionerRes ifmsResponse = authenticatePensioner(authRequest);
+					entity.get().setMessage(ifmsResponse.getMessage());
+					entity.get().setIfmisStatus(ifmsResponse.getStatus());
+					resultMap.put("message", ifmsResponse.getMessage());
 					entity.get().setStatus("Completed");
+					logger.info("Pensioner registration Completed Because Old User {} " + request.getPpoId());
 				} else {
+					logger.info("Pensioner registration Not Completed Because New User {} " + request.getPpoId());
 					entity.get().setStatus("Registerd");
 				}
 
@@ -355,33 +365,128 @@ public class PensionerService {
 		Map<String, String> data = new HashMap<>();
 		StatusCheck entity = new StatusCheck();
 		String pensionerStatus = null;
-		entity.setPensionerId(request.getPpoId());
-		entity.setReferenceNo(request.getReferenceNo());
-		entity.setRequestId(request.getRequestId());
-		if (!StringUtils.isEmpty(request.getPpoId()) && !request.getPpoId().isEmpty()) {
-			List<String> status = registrationRepo.findStatusByPpoId(request.getPpoId());
-			pensionerStatus = status.stream().filter(a -> a != null && !"null".equalsIgnoreCase(a)).findFirst()
-					.orElse("Registered");
-			if (StringUtils.isEmpty(status)) {
-				List<DtaRegistration> res = registrationRepo.findByPpoId(request.getPpoId());
-				boolean appFlag = isAlreadyExistApp(request.getPpoId());
+
+		if (request.getType().equalsIgnoreCase("PPO_ID")) {
+			entity.setPensionerId(request.getNumber());
+			entity.setRequestId(request.getRequestId());
+			if (!StringUtils.isEmpty(request.getNumber()) && !request.getNumber().isEmpty()) {
+
+				List<DtaRegistration> res = registrationRepo.findByPpoId(request.getNumber());
+
+				if (res.isEmpty()) {
+					data.put("status", "NA");
+					data.put("statusDescription", "No Data Avaiable with this PPO ID");
+					data.put("reason", "Empty");
+					return data;
+				}
+				boolean appFlag = isAlreadyExistApp(request.getNumber());
+				DtaRegistration result = null;
 				if (res.size() != 0 && appFlag) {
-					pensionerStatus = "Completed";
+
+					// result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
+					result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
+					if (result != null) {
+						data.put("submitDate", utils.localDateTimeToDateTimeWithSlash(result.getCreatedTime()));
+						data.put("status", "A");
+						data.put("statusDescription", "Approved");
+						data.put("reason",
+								"Photographs and Demographic Data is Approved with information available in the Records");
+						// statusEntity.setApprovedTime(approvedTime);
+//						statusEntity.setReason(
+//								"Photographs and Demographic Data is Approved with information available in the Records");
+//						statusEntity.setStatusDescription("Approved");
+//						statusEntity.setStatus("A");
+
+						entity.setReason(
+								"Photographs and Demographic Data is Approved with information available in the Records");
+						entity.setStatus("Approved");
+						entity.setIsOldUser(appFlag + "");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+					} else {
+						entity.setReason("Already Submitted in IFMIS");
+						entity.setStatus("Registered");
+						entity.setIsOldUser(appFlag + "");
+						// data.put("submitDate", "");
+						data.put("status", "R");
+						data.put("statusDescription", "Registered");
+						data.put("reason", "Already Submitted in IFMIS");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+					}
+
+					// pensionerStatus = "Completed";
 				} else {
-					pensionerStatus = "Registered";
+
+					String stoStatus = TAppRepository.checkStoStatusByPpoId(request.getNumber());
+					result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
+
+					if ("false".equalsIgnoreCase(result.getIfmisStatus())) {
+						entity.setReason("Already Submitted in IFMIS");
+						entity.setStatus("Registered");
+						entity.setIsOldUser(appFlag + "");
+						// data.put("submitDate", "");
+						data.put("status", "R");
+						data.put("statusDescription", "Registered");
+						data.put("reason", "Already Submitted in IFMIS");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+					}
+
+					if ("Rejected".equalsIgnoreCase(stoStatus)) {
+
+						entity.setReason("Rejected by Approver");
+						entity.setStatus("Rejected");
+						entity.setIsOldUser(appFlag + "");
+						data.put("status", "R");
+						data.put("statusDescription", "Rejected");
+						data.put("reason", "Rejected by Approver");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+
+					} else if ("approved".equalsIgnoreCase(stoStatus)) {
+						data.put("submitDate", utils.localDateTimeToDateTimeWithSlash(result.getCreatedTime()));
+						data.put("status", "A");
+						data.put("statusDescription", "Approved");
+						data.put("reason",
+								"Photographs and Demographic Data is Approved with information available in the Records");
+						// statusEntity.setApprovedTime(approvedTime);
+//						statusEntity.setReason(
+//								"Photographs and Demographic Data is Approved with information available in the Records");
+//						statusEntity.setStatusDescription("Approved");
+//						statusEntity.setStatus("A");
+
+						entity.setReason(
+								"Photographs and Demographic Data is Approved with information available in the Records");
+						entity.setStatus("Approved");
+						entity.setIsOldUser(appFlag + "");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+
+					} else {
+
+						entity.setReason("Pending for Approval at APPO/ATO/STO");
+						entity.setStatus("Registered");
+						entity.setIsOldUser(appFlag + "");
+						data.put("status", "R");
+						data.put("statusDescription", "Registered");
+						data.put("reason", "Pending for Approval at APPO/ATO/STO");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+					}
 				}
 			}
-		} else if (!StringUtils.isEmpty(request.getReferenceNo())) {
-			DtaRegistration pensionerData = registrationRepo.findByApplicationNumber(request.getReferenceNo());
-			boolean appFlag = isAlreadyExistApp(pensionerData.getPpoId());
-			if (appFlag) {
-				pensionerStatus = "Completed";
-			} else {
-				pensionerStatus = "Registered";
-			}
+		} else {
+			data.put("status", "NA");
+			data.put("statusDescription", "Try With Pensioner ID");
+			data.put("reason", "Try With Pensioner ID");
 		}
-		entity.setResponse(pensionerStatus);
-		data.put("message", pensionerStatus);
 		return data;
 	}
 
@@ -410,6 +515,32 @@ public class PensionerService {
 			// throw new RuntimeException("Error reading image file: " + e.getMessage(), e);
 			return null;
 		}
+	}
+
+	public Map<String, String> getDocumentDetails(@Valid Map<String, String> request) {
+
+		StatusCheck response = repo.findByPensionerId(request.get("ppoId"));
+		List<DtaRegistration> res = registrationRepo.findByPpoId(request.get("ppoId"));
+		Map<String, String> data = new HashMap<>();
+		if (res.get(0) != null) {
+			response.setFileDownload("Y");
+			data.put("image", utils.getImageByUuid(res.get(0).getInputPhotoUUID(), request.get("ppoId")));
+			data.put("pensionerName", res.get(0).getPpoName());
+			data.put("ppoId", res.get(0).getPpoId());
+			data.put("referenceNo", res.get(0).getApplicationNumber());
+			data.put("submitDate", utils.localDateTimeToDateTimeWithSlash(res.get(0).getCreatedTime()));
+			boolean appFlag = isAlreadyExistApp(request.get("ppoId"));
+			if (appFlag) {
+				data.put("status", "A");
+			} else {
+				data.put("status", "R");
+			}
+
+			repo.save(response);
+
+		}
+
+		return data;
 	}
 
 }

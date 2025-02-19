@@ -106,6 +106,10 @@ public class DtaRegistration {
 	
 	@Column(name = "ifmis_status")
 	private String ifmisStatus;
+	
+	
+	@Column(name = "stocode")
+	private String stocode;
 
 	@CreationTimestamp
 	@Column(name = "created_time", nullable = false, updatable = false)

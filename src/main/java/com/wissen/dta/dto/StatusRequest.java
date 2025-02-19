@@ -1,10 +1,14 @@
 package com.wissen.dta.dto;
 
+import javax.validation.constraints.NotBlank;
+
 public class StatusRequest {
 
+	@NotBlank(message = "The requestId is required.")
 	private String requestId;
-	private String ppoId;
-	private String referenceNo;
+
+	private String type;
+	private String number;
 
 	public String getRequestId() {
 		return requestId;
@@ -14,20 +18,25 @@ public class StatusRequest {
 		this.requestId = requestId;
 	}
 
-	public String getPpoId() {
-		return ppoId;
+	public String getType() {
+		return type;
 	}
 
-	public void setPpoId(String ppoId) {
-		this.ppoId = ppoId;
+	public void setType(String type) {
+		this.type = type;
 	}
 
-	public String getReferenceNo() {
-		return referenceNo;
+	public String getNumber() {
+		return number;
 	}
 
-	public void setReferenceNo(String referenceNo) {
-		this.referenceNo = referenceNo;
+	public void setNumber(String number) {
+		this.number = number;
+	}
+
+	@Override
+	public String toString() {
+		return "StatusRequest [requestId=" + requestId + ", type=" + type + ", number=" + number + "]";
 	}
 
 }

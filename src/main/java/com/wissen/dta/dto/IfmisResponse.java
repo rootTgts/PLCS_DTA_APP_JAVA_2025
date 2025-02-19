@@ -63,7 +63,18 @@ public class IfmisResponse {
 	@JsonProperty("sto")
 	private String sto;
 
+	@JsonProperty("stocode")
+	private String stocode;
+
 	private String photoAvailable;
+
+	public String getStocode() {
+		return stocode;
+	}
+
+	public void setStocode(String stocode) {
+		this.stocode = stocode;
+	}
 
 	public String getPhotoAvailable() {
 		return photoAvailable;

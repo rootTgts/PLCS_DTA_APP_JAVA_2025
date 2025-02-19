@@ -18,13 +18,25 @@ public class StatusCheck {
 	private String requestId;
 
 	@Column(name = "PensionerId")
-	private String PensionerId;
+	private String pensionerId;
 
 	@Column(name = "referenceNo")
 	private String referenceNo;
 
-	@Column(name = "response")
-	private String response;
+	@Column(name = "status")
+	private String status;
+
+	@Column(name = "statusDesc")
+	private String statusDesc;
+
+	@Column(name = "file_download")
+	private String fileDownload;
+
+	@Column(name = "isOldUser")
+	private String isOldUser;
+
+	@Column(name = "reason")
+	private String reason;
 
 	@CreationTimestamp
 	@Column(name = "created_time", nullable = false, updatable = false)
@@ -42,12 +54,14 @@ public class StatusCheck {
 		this.requestId = requestId;
 	}
 
+	 
+
 	public String getPensionerId() {
-		return PensionerId;
+		return pensionerId;
 	}
 
 	public void setPensionerId(String pensionerId) {
-		PensionerId = pensionerId;
+		this.pensionerId = pensionerId;
 	}
 
 	public String getReferenceNo() {
@@ -56,14 +70,6 @@ public class StatusCheck {
 
 	public void setReferenceNo(String referenceNo) {
 		this.referenceNo = referenceNo;
-	}
-
-	public String getResponse() {
-		return response;
-	}
-
-	public void setResponse(String response) {
-		this.response = response;
 	}
 
 	public LocalDateTime getCreatedTime() {
@@ -82,14 +88,51 @@ public class StatusCheck {
 		this.modifiedDate = modifiedDate;
 	}
 
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public String getFileDownload() {
+		return fileDownload;
+	}
+
+	public void setFileDownload(String fileDownload) {
+		this.fileDownload = fileDownload;
+	}
+
+	public String getIsOldUser() {
+		return isOldUser;
+	}
+
+	public void setIsOldUser(String isOldUser) {
+		this.isOldUser = isOldUser;
+	}
+
+	public String getStatusDesc() {
+		return statusDesc;
+	}
+
+	public void setStatusDesc(String statusDesc) {
+		this.statusDesc = statusDesc;
+	}
+
+	public String getReason() {
+		return reason;
+	}
+
+	public void setReason(String reason) {
+		this.reason = reason;
+	}
+
 	@Override
 	public String toString() {
-		return "StatusCheck [requestId=" + requestId + ", PensionerId=" + PensionerId + ", referenceNo=" + referenceNo
-				+ ", response=" + response + ", createdTime=" + createdTime + ", modifiedDate=" + modifiedDate
-				+ ", getRequestId()=" + getRequestId() + ", getPensionerId()=" + getPensionerId()
-				+ ", getReferenceNo()=" + getReferenceNo() + ", getResponse()=" + getResponse() + ", getCreatedTime()="
-				+ getCreatedTime() + ", getModifiedDate()=" + getModifiedDate() + ", getClass()=" + getClass()
-				+ ", hashCode()=" + hashCode() + ", toString()=" + super.toString() + "]";
+		return "StatusCheck [requestId=" + requestId + ", PensionerId=" + pensionerId + ", referenceNo=" + referenceNo
+				+ ", status=" + status + ", fileDownload=" + fileDownload + ", isOldUser=" + isOldUser
+				+ ", createdTime=" + createdTime + ", modifiedDate=" + modifiedDate + "]";
 	}
 
 }
