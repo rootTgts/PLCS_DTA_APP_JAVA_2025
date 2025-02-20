@@ -385,6 +385,26 @@ public class PensionerService {
 
 					// result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
 					result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
+
+					if (result.getIfmisStatus() == null) {
+						boolean ifmisStatus = this.TAppRepository.isTrueInIfmsStatusDataByPpoId(request.getNumber());
+						logger.error("Available data in IFIMS STATUS DATA Table   " + request.getRequestId());
+						result.setIfmisStatus(ifmisStatus + "");
+					}
+
+					if (result.getIfmisStatus() == null ||result.getIfmisStatus().equalsIgnoreCase("false") ) {
+						entity.setReason("Already Submitted in IFMIS");
+						entity.setStatus("Registered");
+						entity.setIsOldUser(appFlag + "");
+						// data.put("submitDate", "");
+						data.put("status", "R");
+						data.put("statusDescription", "Registered");
+						data.put("reason", "Already Submitted in IFMIS");
+						entity.setPensionerId(request.getNumber());
+						repo.save(entity);
+						return data;
+					}
+
 					if (result != null) {
 						data.put("submitDate", utils.localDateTimeToDateTimeWithSlash(result.getCreatedTime()));
 						data.put("status", "A");
@@ -404,17 +424,6 @@ public class PensionerService {
 						entity.setPensionerId(request.getNumber());
 						repo.save(entity);
 						return data;
-					} else {
-						entity.setReason("Already Submitted in IFMIS");
-						entity.setStatus("Registered");
-						entity.setIsOldUser(appFlag + "");
-						// data.put("submitDate", "");
-						data.put("status", "R");
-						data.put("statusDescription", "Registered");
-						data.put("reason", "Already Submitted in IFMIS");
-						entity.setPensionerId(request.getNumber());
-						repo.save(entity);
-						return data;
 					}
 
 					// pensionerStatus = "Completed";
@@ -422,6 +431,12 @@ public class PensionerService {
 
 					String stoStatus = TAppRepository.checkStoStatusByPpoId(request.getNumber());
 					result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
+
+					if (result.getIfmisStatus() == null) {
+						boolean ifmisStatus = this.TAppRepository.isTrueInIfmsStatusDataByPpoId(request.getNumber());
+						logger.error("Available data in IFIMS STATUS DATA Table   " + request.getRequestId());
+						result.setIfmisStatus(ifmisStatus + "");
+					}
 
 					if ("false".equalsIgnoreCase(result.getIfmisStatus())) {
 						entity.setReason("Already Submitted in IFMIS");

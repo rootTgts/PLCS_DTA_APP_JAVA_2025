@@ -87,16 +87,14 @@ public class PensionerController {
 	}
 
 	@PostMapping("/GetReceipt")
-	public ResponseEntity<Map<String, Object>> getDocument(@RequestBody @Valid Map<String,String> request) {
-		// Create the response data
-		Map<String, String> data = service.getDocumentDetails(request);
+	public ResponseEntity<Map<String, Object>> getDocument(@RequestBody @Valid Map<String, String> request) {
 
+		Map<String, String> data = service.getDocumentDetails(request);
 		Map<String, Object> response = new HashMap<>();
 		response.put("status", "OK");
 		response.put("message", "Successful");
 		response.put("data", data);
 
-		// Return the response
 		return ResponseEntity.ok(response);
 	}
 
