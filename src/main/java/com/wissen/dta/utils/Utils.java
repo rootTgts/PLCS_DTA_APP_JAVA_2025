@@ -116,7 +116,8 @@ public class Utils {
 		if (!imageFile.exists()) {
 			String errorMessage = "Image file not found at path: " + path;
 			logger.error(errorMessage);
-			throw new RuntimeException(errorMessage); // You can handle the exception as per your logic
+			return null;
+		//	throw new RuntimeException(errorMessage); // You can handle the exception as per your logic
 		}
 
 		byte[] imageBytes = null;

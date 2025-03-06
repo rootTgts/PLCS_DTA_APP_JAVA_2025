@@ -37,6 +37,7 @@ import com.wissen.dta.dto.IfmisResponse;
 import com.wissen.dta.dto.PensionerRegister;
 import com.wissen.dta.dto.PensionerRequest;
 import com.wissen.dta.dto.StatusRequest;
+import com.wissen.dta.dto.StoDetails;
 import com.wissen.dta.entity.DtaRegistration;
 import com.wissen.dta.entity.StatusCheck;
 import com.wissen.dta.exception.CustomExceptions;
@@ -392,7 +393,7 @@ public class PensionerService {
 						result.setIfmisStatus(ifmisStatus + "");
 					}
 
-					if (result.getIfmisStatus() == null ||result.getIfmisStatus().equalsIgnoreCase("false") ) {
+					if (result.getIfmisStatus() == null || result.getIfmisStatus().equalsIgnoreCase("false")) {
 						entity.setReason("Already Submitted in IFMIS");
 						entity.setStatus("Registered");
 						entity.setIsOldUser(appFlag + "");
@@ -545,8 +546,13 @@ public class PensionerService {
 			data.put("referenceNo", res.get(0).getApplicationNumber());
 			data.put("submitDate", utils.localDateTimeToDateTimeWithSlash(res.get(0).getCreatedTime()));
 			boolean appFlag = isAlreadyExistApp(request.get("ppoId"));
+
+			StoDetails stoStatus = TAppRepository.getStoDetailsByPpoId(request.get("ppoId"));
 			if (appFlag) {
 				data.put("status", "A");
+			} else if ("approved".equalsIgnoreCase(stoStatus.getStatus())) {
+				data.put("status", "A");
+				data.put("submitDate", stoStatus.getCreatedDate());
 			} else {
 				data.put("status", "R");
 			}
