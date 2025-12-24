@@ -28,14 +28,18 @@ public class TappRepository {
 		List<Object> results = query.getResultList();
 		return results.isEmpty() ? null : results.get(0).toString();
 	}
+	
+	
+	
+	
 
-	public boolean isTrueInIfmsStatusDataByPpoId(String ppoId) {
-		String sql = "SELECT ppo_id FROM ifmis_status_data WHERE ppo_id = :ppoId";
-		Query query = this.entityManager.createNativeQuery(sql);
-		query.setParameter("ppoId", ppoId);
-		List<Object> results = query.getResultList();
-		return !results.isEmpty();
-	}
+//	public boolean isTrueInIfmsStatusDataByPpoId(String ppoId) {
+//		String sql = "SELECT ppo_id FROM ifmis_status_data WHERE ppo_id = :ppoId";
+//		Query query = this.entityManager.createNativeQuery(sql);
+//		query.setParameter("ppoId", ppoId);
+//		List<Object> results = query.getResultList();
+//		return !results.isEmpty();
+//	}
 
 	public String checkStoStatusByPpoId(String ppoId) {
 		String sql = "SELECT status FROM sto_audit WHERE ppo_id = :ppoId limit 1";

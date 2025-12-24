@@ -276,9 +276,20 @@ public class PensionerService {
 				resultMap.put("acknowledgeMentNumber", applicationNumber);
 
 				// Step 6: check App User
-				String appFlag = isAlreadyExistApp(request.getPpoId()) + "";
-				resultMap.put("isExistUserInApp", appFlag);
-				entity.get().setIsExistUserInApp(appFlag);
+				// String appFlag = isAlreadyExistApp(request.getPpoId()) + "";
+
+				String appFlag = "";
+
+				if (request.getReMarried().equalsIgnoreCase("No") && request.getOtherPension().equalsIgnoreCase("No")
+						&& request.getReEmployed().equalsIgnoreCase("No")
+						&& request.getConsent().equalsIgnoreCase("Y")) {
+					appFlag = "true";
+				} else {
+					appFlag = "false";
+				}
+
+				 resultMap.put("isExistUserInApp", appFlag);
+				// entity.get().setIsExistUserInApp(appFlag);
 
 				// Step 7: Authenticate Pensioner
 				AuthPensionerReq authRequest = new AuthPensionerReq();
@@ -298,9 +309,10 @@ public class PensionerService {
 					entity.get().setIfmisStatus(ifmsResponse.getStatus());
 					resultMap.put("message", ifmsResponse.getMessage());
 					entity.get().setStatus("Completed");
-					logger.info("Pensioner registration Completed Because Old User {} " + request.getPpoId());
+					logger.info("Pensioner registration Completed Because validation correct " + request.getPpoId());
 				} else {
-					logger.info("Pensioner registration Not Completed Because New User {} " + request.getPpoId());
+					logger.info("Pensioner registration Not Completed Because validation in-correct  {} "
+							+ request.getPpoId());
 					entity.get().setStatus("Registerd");
 				}
 
@@ -314,23 +326,28 @@ public class PensionerService {
 			}
 		}
 		entity.get().setStage("Stage2");
+		entity.get().setReMarried(request.getReMarried());
+		entity.get().setReEmployed(request.getReEmployed());
+		entity.get().setOtherPension(request.getOtherPension());
+		entity.get().setConsent(request.getConsent());
+
 		logger.info("Pensioner registration process completed for PPO ID: {} " + request.getPpoId());
 		registrationRepo.save(entity.get());
 		return resultMap;
 	}
 
-	private boolean isAlreadyExistApp(String ppoId) {
-
-		logger.info("Pensioner ID checking in DTA Table if alredy exist User on it " + ppoId);
-		String app_Id = TAppRepository.isAlreadyExistsByPpoId(ppoId);
-		if (app_Id == null && StringUtils.isEmpty(app_Id)) {
-			logger.info("Pensioner Not Exists " + ppoId);
-			return false;
-		}
-		logger.info("Pensioner Exists " + ppoId);
-		return true;
-
-	}
+//	private boolean isAlreadyExistApp(String ppoId) {
+//
+//		logger.info("Pensioner ID checking in DTA Table if alredy exist User on it " + ppoId);
+//		String app_Id = TAppRepository.isAlreadyExistsByPpoId(ppoId);
+//		if (app_Id == null && StringUtils.isEmpty(app_Id)) {
+//			logger.info("Pensioner Not Exists " + ppoId);
+//			return false;
+//		}
+//		logger.info("Pensioner Exists " + ppoId);
+//		return true;
+//
+//	}
 
 	private AuthPensionerRes authenticatePensioner(AuthPensionerReq authRequest) {
 		String finalUrl = clientURL + "authenticate_pensioner_details";
@@ -380,18 +397,31 @@ public class PensionerService {
 					data.put("reason", "Empty");
 					return data;
 				}
-				boolean appFlag = isAlreadyExistApp(request.getNumber());
+
+				// res.get(0).getReMarried().
+
+				boolean appFlag = false;
+				if (res.get(0).getReMarried().equalsIgnoreCase("No")
+						&& res.get(0).getOtherPension().equalsIgnoreCase("No")
+						&& res.get(0).getReEmployed().equalsIgnoreCase("No")
+						&& res.get(0).getConsent().equalsIgnoreCase("Y")) {
+					appFlag = true;
+				} else {
+					appFlag = false;
+				}
+
+				// isAlreadyExistApp(request.getNumber());
 				DtaRegistration result = null;
 				if (res.size() != 0 && appFlag) {
 
 					// result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
 					result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
 
-					if (result.getIfmisStatus() == null) {
-						boolean ifmisStatus = this.TAppRepository.isTrueInIfmsStatusDataByPpoId(request.getNumber());
-						logger.error("Available data in IFIMS STATUS DATA Table   " + request.getRequestId());
-						result.setIfmisStatus(ifmisStatus + "");
-					}
+//					if (result.getIfmisStatus() == null) {
+//						boolean ifmisStatus = this.TAppRepository.isTrueInIfmsStatusDataByPpoId(request.getNumber());
+//						logger.error("Available data in IFIMS STATUS DATA Table   " + request.getRequestId());
+//						result.setIfmisStatus(ifmisStatus + "");
+//					}
 
 					if (result.getIfmisStatus() == null || result.getIfmisStatus().equalsIgnoreCase("false")) {
 						entity.setReason("Already Submitted in IFMIS");
@@ -433,11 +463,11 @@ public class PensionerService {
 					String stoStatus = TAppRepository.checkStoStatusByPpoId(request.getNumber());
 					result = registrationRepo.findByPpoIdAndIfmisStatus(request.getNumber());
 
-					if (result.getIfmisStatus() == null) {
-						boolean ifmisStatus = this.TAppRepository.isTrueInIfmsStatusDataByPpoId(request.getNumber());
-						logger.error("Available data in IFIMS STATUS DATA Table   " + request.getRequestId());
-						result.setIfmisStatus(ifmisStatus + "");
-					}
+//					if (result.getIfmisStatus() == null) {
+//						boolean ifmisStatus = this.TAppRepository.isTrueInIfmsStatusDataByPpoId(request.getNumber());
+//						logger.error("Available data in IFIMS STATUS DATA Table   " + request.getRequestId());
+//						result.setIfmisStatus(ifmisStatus + "");
+//					}
 
 					if ("false".equalsIgnoreCase(result.getIfmisStatus())) {
 						entity.setReason("Already Submitted in IFMIS");
@@ -545,17 +575,36 @@ public class PensionerService {
 			data.put("ppoId", res.get(0).getPpoId());
 			data.put("referenceNo", res.get(0).getApplicationNumber());
 			data.put("submitDate", utils.localDateTimeToDateTimeWithSlash(res.get(0).getCreatedTime()));
-			boolean appFlag = isAlreadyExistApp(request.get("ppoId"));
+			data.put("status", "A");
+			response.setFileDownload("Y");
+			// boolean appFlag = isAlreadyExistApp(request.get("ppoId"));
 
-			StoDetails stoStatus = TAppRepository.getStoDetailsByPpoId(request.get("ppoId"));
-			if (appFlag) {
-				data.put("status", "A");
-			} else if ("approved".equalsIgnoreCase(stoStatus.getStatus())) {
-				data.put("status", "A");
-				data.put("submitDate", stoStatus.getCreatedDate());
-			} else {
-				data.put("status", "R");
-			}
+//			boolean appFlag;
+//			if (res.get(0).getReMarried().equalsIgnoreCase("No") && res.get(0).getOtherPension().equalsIgnoreCase("No")
+//					&& res.get(0).getReEmployed().equalsIgnoreCase("No")
+//					&& res.get(0).getConsent().equalsIgnoreCase("Y")) {
+//				appFlag = true;
+//			} else {
+//				appFlag = false;
+//			}
+
+		//	StoDetails stoStatus = TAppRepository.getStoDetailsByPpoId(request.get("ppoId"));
+
+//			if (StringUtils.isEmpty(stoStatus)) {
+//				data.put("status", "R");
+//			}else 
+
+//			if (appFlag) {
+//				data.put("status", "A");
+//			}
+//			if ("approved".equalsIgnoreCase(stoStatus.getStatus()) || appFlag) {
+//				data.put("status", "A");
+//				data.put("submitDate", stoStatus.getCreatedDate());
+//				response.setFileDownload("Y");
+//			}
+			// else {
+//				data.put("status", "R");
+//			}
 
 			repo.save(response);
 

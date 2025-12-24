@@ -7,6 +7,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -103,13 +104,24 @@ public class DtaRegistration {
 
 	@Column(name = "isExistUserInApp")
 	private String isExistUserInApp;
-	
+
 	@Column(name = "ifmis_status")
 	private String ifmisStatus;
-	
-	
+
 	@Column(name = "stocode")
 	private String stocode;
+
+	@Column(name = "re_married")
+	private String reMarried;
+
+	@Column(name = "re_employed")
+	private String reEmployed;
+
+	@Column(name = "other_Pension")
+	private String otherPension;
+
+	@Column(name = "consent")
+	private String consent;
 
 	@CreationTimestamp
 	@Column(name = "created_time", nullable = false, updatable = false)
@@ -119,8 +131,6 @@ public class DtaRegistration {
 	@UpdateTimestamp
 	private LocalDateTime modifiedDate;
 
-	
-	
 	public String getIfmisStatus() {
 		return ifmisStatus;
 	}
@@ -385,6 +395,46 @@ public class DtaRegistration {
 		this.modifiedDate = modifiedDate;
 	}
 
+	public String getStocode() {
+		return stocode;
+	}
+
+	public void setStocode(String stocode) {
+		this.stocode = stocode;
+	}
+
+	public String getReMarried() {
+		return reMarried;
+	}
+
+	public void setReMarried(String reMarried) {
+		this.reMarried = reMarried;
+	}
+
+	public String getReEmployed() {
+		return reEmployed;
+	}
+
+	public void setReEmployed(String reEmployed) {
+		this.reEmployed = reEmployed;
+	}
+
+	public String getOtherPension() {
+		return otherPension;
+	}
+
+	public void setOtherPension(String otherPension) {
+		this.otherPension = otherPension;
+	}
+
+	public String getConsent() {
+		return consent;
+	}
+
+	public void setConsent(String consent) {
+		this.consent = consent;
+	}
+
 	@Override
 	public String toString() {
 		return "DtaRegistration [requestId=" + requestId + ", ppoId=" + ppoId + ", ppoNo=" + ppoNo + ", ppoName="
@@ -394,8 +444,11 @@ public class DtaRegistration {
 				+ familyPensionerDob + ", bankAccountNo=" + bankAccountNo + ", netAmount=" + netAmount + ", district="
 				+ district + ", sto=" + sto + ", photoMatchStatus=" + photoMatchStatus + ", dgMatchStatus="
 				+ dgMatchStatus + ", photoMatchPercentage=" + photoMatchPercentage + ", inputPhotoUUID="
-				+ inputPhotoUUID + ", targetPhotoUUID=" + targetPhotoUUID + ", status=" + status + ", createdTime="
-				+ createdTime + ", modifiedDate=" + modifiedDate + "]";
+				+ inputPhotoUUID + ", targetPhotoUUID=" + targetPhotoUUID + ", status=" + status + ", stage=" + stage
+				+ ", message=" + message + ", applicationNumber=" + applicationNumber + ", isExistUserInApp="
+				+ isExistUserInApp + ", ifmisStatus=" + ifmisStatus + ", stocode=" + stocode + ", reMarried="
+				+ reMarried + ", reEmployed=" + reEmployed + ", otherPension=" + otherPension + ", consent=" + consent
+				+ ", createdTime=" + createdTime + ", modifiedDate=" + modifiedDate + "]";
 	}
 
 }
